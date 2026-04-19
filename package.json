@@ -1,0 +1,14 @@
+{
+  "name": "stackscan",
+  "version": "1.0.0",
+  "description": "AI-powered supplement stack analyzer",
+  "main": "public/index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "stripe": "^14.0.0"
+  }
+}

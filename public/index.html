@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StackScan — AI supplement stack analyzer</title>
+<meta name="description" content="Analyze your supplement stack with AI. Detect interactions, redundancies, and gaps in seconds.">
+<meta property="og:title" content="StackScan — AI supplement stack analyzer">
+<meta property="og:description" content="Analyze your supplement stack with AI in seconds.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fafaf7;
+  --surface:#ffffff;
+  --surface-2:#f3f2ed;
+  --text:#1a1a1a;
+  --text-2:#6b6b65;
+  --text-3:#a0a09a;
+  --border:rgba(0,0,0,0.08);
+  --border-2:rgba(0,0,0,0.15);
+  --accent:#534AB7;
+  --accent-bg:#EEEDFE;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a1a;--surface:#242423;--surface-2:#2e2e2c;
+    --text:#f0f0ed;--text-2:#a0a09a;--text-3:#6b6b65;
+    --border:rgba(255,255,255,0.1);--border-2:rgba(255,255,255,0.18);
+    --accent:#AFA9EC;--accent-bg:#3C3489;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:3rem 1.25rem}
+header{margin-bottom:2.5rem}
+.logo{font-size:22px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tagline{font-size:14px;color:var(--text-2)}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+label{display:block;font-size:13px;color:var(--text-2);margin-bottom:8px;font-weight:500}
+textarea,input[type=text]{width:100%;min-height:100px;resize:vertical;font-size:14px;font-family:inherit;color:var(--text);background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;padding:12px;outline:none;line-height:1.6}
+textarea:focus,input:focus{border-color:var(--accent)}
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.goal-btn{background:var(--surface-2);border:0.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--text-2);cursor:pointer;text-align:left;transition:all 0.1s;font-family:inherit}
+.goal-btn:hover{background:var(--surface);border-color:var(--border-2)}
+.goal-btn.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.analyze-btn{width:100%;padding:14px;font-size:15px;font-weight:500;cursor:pointer;border-radius:8px;background:var(--text);color:var(--bg);border:none;margin-top:1rem;font-family:inherit;transition:opacity 0.15s}
+.analyze-btn:hover{opacity:0.85}
+.analyze-btn:disabled{opacity:0.4;cursor:not-allowed}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.pill-pro{background:var(--accent-bg);color:var(--accent)}
+.section-title{font-size:12px;font-weight:500;color:var(--text-2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px}
+.finding{border-left:2px solid var(--border-2);padding:10px 14px;margin-bottom:10px}
+.finding.warn{border-color:#EF9F27}
+.finding.danger{border-color:#E24B4A}
+.finding.ok{border-color:#639922}
+.finding.info{border-color:#378ADD}
+.finding-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px}
+.finding-desc{font-size:13px;color:var(--text-2);line-height:1.6}
+.paywall{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1.75rem;text-align:center;margin-top:1rem}
+.paywall h3{font-size:17px;font-weight:500;margin-bottom:6px}
+.paywall p{font-size:13px;color:var(--text-2);margin-bottom:1.25rem;line-height:1.6}
+.upgrade-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:12px 28px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.upgrade-btn:hover{opacity:0.9}
+.loading{text-align:center;padding:3rem 1rem;color:var(--text-2);font-size:14px}
+.dot-anim::after{content:'';animation:dots 1.2s steps(4,end) infinite;display:inline-block;width:1em;text-align:left}
+@keyframes dots{0%,20%{content:'.'}40%{content:'..'}60%,100%{content:'...'}}
+.score-row{display:flex;align-items:center;gap:16px;margin-bottom:1rem}
+.score-num{font-size:42px;font-weight:500;line-height:1}
+.prog-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.8s ease}
+.supp-tag{display:inline-block;background:var(--surface-2);border:0.5px solid var(--border);border-radius:20px;font-size:12px;color:var(--text-2);padding:4px 12px;margin:3px}
+.disclaimer{font-size:11px;color:var(--text-3);margin-top:1.5rem;line-height:1.6;padding-top:1rem;border-top:0.5px solid var(--border)}
+.reset-btn{margin-top:1rem;width:100%;font-size:13px;cursor:pointer;padding:12px;border-radius:8px;background:transparent;border:0.5px solid var(--border-2);color:var(--text-2);font-family:inherit}
+.reset-btn:hover{background:var(--surface-2)}
+.pro-finding{opacity:0.55;filter:blur(0.4px);pointer-events:none}
+footer{text-align:center;margin-top:3rem;font-size:12px;color:var(--text-3)}
+footer a{color:var(--text-2);text-decoration:none}
+footer a:hover{text-decoration:underline}
+.error{color:#E24B4A;padding:1rem;background:rgba(226,75,74,0.08);border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="logo-dot"></span>StackScan</div>
+    <div class="tagline">AI-powered supplement stack analysis</div>
+  </header>
+
+  <div id="inputView">
+    <div class="card">
+      <label>Your current supplements</label>
+      <textarea id="suppInput" placeholder="e.g. Vitamin D3 5000 IU, Magnesium glycinate 400mg, Omega-3 2g, Creatine 5g, Ashwagandha 600mg..."></textarea>
+      <div style="font-size:11px;color:var(--text-3);margin-top:6px">One per line or comma-separated. Include dosages if you know them.</div>
+    </div>
+
+    <div class="card">
+      <label>Your health goals</label>
+      <div class="goal-grid" id="goalGrid">
+        <button class="goal-btn" data-goal="Sleep & recovery">Sleep & recovery</button>
+        <button class="goal-btn" data-goal="Muscle & performance">Muscle & performance</button>
+        <button class="goal-btn" data-goal="Focus & cognition">Focus & cognition</button>
+        <button class="goal-btn" data-goal="Energy & mood">Energy & mood</button>
+        <button class="goal-btn" data-goal="Longevity">Longevity</button>
+        <button class="goal-btn" data-goal="Stress & anxiety">Stress & anxiety</button>
+        <button class="goal-btn" data-goal="Immune support">Immune support</button>
+        <button class="goal-btn" data-goal="Weight management">Weight management</button>
+      </div>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">Analyze my stack</button>
+  </div>
+
+  <div id="loadingView" style="display:none">
+    <div class="loading">
+      <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:8px"><span class="dot-anim">Analyzing your stack</span></div>
+      <div style="font-size:13px">Checking interactions, redundancies, and gaps</div>
+    </div>
+  </div>
+
+  <div id="resultView" style="display:none"></div>
+
+  <footer>
+    <a href="#" onclick="alert('Privacy policy coming soon');return false">Privacy</a> · <a href="#" onclick="alert('Terms coming soon');return false">Terms</a> · <a href="mailto:hello@stackscan.example">Contact</a>
+  </footer>
+</div>
+
+<script>
+const goals = new Set();
+document.querySelectorAll('.goal-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('active');
+    const g = btn.dataset.goal;
+    goals.has(g) ? goals.delete(g) : goals.add(g);
+  });
+});
+
+async function runAnalysis() {
+  const supps = document.getElementById('suppInput').value.trim();
+  if (!supps) {
+    document.getElementById('suppInput').focus();
+    return;
+  }
+
+  document.getElementById('inputView').style.display = 'none';
+  document.getElementById('loadingView').style.display = 'block';
+
+  const goalList = [...goals].join(', ') || 'general health';
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ supplements: supps, goals: goalList })
+    });
+
+    if (!res.ok) throw new Error('Request failed');
+    const result = await res.json();
+    renderResult(result);
+  } catch (e) {
+    document.getElementById('loadingView').style.display = 'none';
+    document.getElementById('inputView').style.display = 'block';
+    const err = document.createElement('div');
+    err.className = 'error';
+    err.textContent = 'Analysis failed — please try again in a moment.';
+    document.getElementById('inputView').prepend(err);
+    setTimeout(() => err.remove(), 4000);
+  }
+}
+
+function renderResult(r) {
+  document.getElementById('loadingView').style.display = 'none';
+  const scoreColor = r.score >= 75 ? '#639922' : r.score >= 50 ? '#BA7517' : '#E24B4A';
+
+  const suppTags = (r.supplements || []).map(s => `<span class="supp-tag">${escapeHtml(s)}</span>`).join('');
+
+  const freeHtml = (r.findings || []).map(f => `
+    <div class="finding ${escapeHtml(f.type)}">
+      <div class="finding-title">${escapeHtml(f.title)}</div>
+      <div class="finding-desc">${escapeHtml(f.desc)}</div>
+    </div>`).join('');
+
+  const proHtml = (r.proFindings || []).map(f => `
+    <div class="finding info pro-finding">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+        <div class="finding-title" style="flex:1">${escapeHtml(f.title)}</div>
+        <span class="pill pill-pro">Pro</span>
+      </div>
+      <div class="finding-desc">${escapeHtml(f.desc)}</div>
+    </div>`).join('');
+
+  document.getElementById('resultView').innerHTML = `
+    <div class="card">
+      <div class="score-row">
+        <div class="score-num" style="color:${scoreColor}">${r.score}</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:500;margin-bottom:6px">${escapeHtml(r.scoreLabel || '')}</div>
+          <div class="prog-track"><div class="prog-fill" style="width:${r.score}%;background:${scoreColor}"></div></div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--text-2);line-height:1.6">${escapeHtml(r.summary || '')}</div>
+    </div>
+
+    ${suppTags ? `<div class="card"><div class="section-title">Detected supplements</div><div>${suppTags}</div></div>` : ''}
+
+    <div class="card">
+      <div class="section-title">Findings</div>
+      ${freeHtml}
+      ${proHtml}
+      ${r.proFindings && r.proFindings.length ? `
+      <div class="paywall">
+        <h3>Unlock full analysis</h3>
+        <p>Advanced timing, synergy optimization, and personalized gap analysis for your exact goals.</p>
+        <button class="upgrade-btn" onclick="startCheckout()">Upgrade to Pro — $9/mo</button>
+      </div>` : ''}
+    </div>
+
+    <div class="disclaimer">StackScan is for informational purposes only and is not medical advice. Always consult a healthcare professional before making changes to your supplement routine.</div>
+
+    <button class="reset-btn" onclick="resetApp()">Analyze a different stack</button>
+  `;
+  document.getElementById('resultView').style.display = 'block';
+}
+
+function escapeHtml(s) {
+  if (typeof s !== 'string') return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function resetApp() {
+  document.getElementById('resultView').style.display = 'none';
+  document.getElementById('resultView').innerHTML = '';
+  document.getElementById('inputView').style.display = 'block';
+  document.getElementById('suppInput').value = '';
+  goals.clear();
+  document.querySelectorAll('.goal-btn').forEach(b => b.classList.remove('active'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function startCheckout() {
+  try {
+    const res = await fetch('/api/checkout', { method: 'POST' });
+    const data = await res.json();
+    if (data.url) {
+      window.location.href = data.url;
+    } else {
+      alert('Checkout not configured yet. Add your Stripe keys to environment variables.');
+    }
+  } catch (e) {
+    alert('Checkout not configured yet. Add your Stripe keys to environment variables.');
+  }
+}
+</script>
+</body>
+</html>
